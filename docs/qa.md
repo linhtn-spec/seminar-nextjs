@@ -1,86 +1,96 @@
 # Hỏi đáp & Thảo luận (Q&A)
 
-Tài liệu gồm **3 câu hỏi gợi mở thảo luận** ở Slide 23 và **15 câu hỏi kỹ thuật chi tiết** để đối chiếu nhanh khi trả lời trong buổi seminar.
+Tài liệu ôn nhanh gồm **3 câu hỏi thảo luận trên Slide 23** và **15 câu hỏi kỹ thuật thường gặp** bám sát code và số liệu đo trong Pokédex Lab. Mỗi câu mở bằng **chốt ý ngắn gọn**, sau đó là căn cứ kỹ thuật và đánh đổi thực tế.
 
 ---
 
 ## Phần 1 · 3 câu hỏi thảo luận trên Slide 23
 
-### 1. Dự án nên dùng SSR/SSG cho trang nào, và đặt ranh giới `'use client'` ở đâu để tránh phình JS?
+### 1. Chọn SSR / SSG và đặt ranh giới `'use client'` thế nào để tránh phình JS?
 
-- **Chọn chiến lược render theo độ mới và tính cá nhân hóa của dữ liệu:**
-  - **SSG (hoặc SSG + revalidation):** Dùng cho trang nội dung dùng chung, ít thay đổi hoặc cập nhật theo chu kỳ/đợt phát hành (trang giới thiệu, tài liệu, danh mục công khai). Cần tính thêm thời gian build và chính sách làm mới dữ liệu.
-  - **SSR:** Dùng cho trang bắt buộc HTML mới ở mỗi request, phụ thuộc quyền truy cập/phiên người dùng hoặc dữ liệu thay đổi liên tục ngay tại thời điểm tải trang. Cần đo TTFB và độ trễ truy vấn trên server ở mức tải dự kiến.
-  - **CSR:** Dùng cho phần giao diện nhiều tương tác sau đăng nhập hoặc dữ liệu chỉ cần tải khi người dùng mở một vùng chức năng riêng. Cần thiết kế rõ trạng thái skeleton/loading, lỗi, thử lại và chiến lược cache.
-- **Nguyên tắc đặt ranh giới `'use client'`:**
-  - Giữ phần đọc dữ liệu (`getPokemon()` trong `app/components/page.tsx`, `app/labs/js-after/page.tsx`), giữ bí mật và phần hiển thị tĩnh ở **Server Component** (0 KB JS gửi xuống browser).
-  - Chỉ gắn `'use client'` quanh phần nhỏ nhất thật sự cần `useState`, event handler, `localStorage` hoặc Web API (như `components/pokedex-filter.tsx` hay `components/labs/js-after-launcher.tsx`).
+- **Chốt nhanh:** Chọn **CSR / SSR / SSG** dựa vào *độ mới và tính cá nhân hóa của dữ liệu*; còn **`'use client'`** chỉ đặt sát những nhánh giao diện thật sự cần state hoặc tương tác.
+- **Chiến lược render theo từng loại trang:**
+  - **SSG (hoặc SSG kèm ISR):** Hợp với trang nội dung dùng chung, ít đổi (giới thiệu, tài liệu, danh mục công khai) — HTML tạo sẵn lúc build, phát từ CDN nên TTFB và TBT thấp nhất.
+  - **SSR:** Dùng khi trang bắt buộc có HTML mới ở từng request, phụ thuộc phiên người dùng hoặc dữ liệu đổi liên tục. Cần kiểm soát độ trễ DB/API vì server chậm sẽ kéo LCP tăng theo.
+  - **CSR:** Hợp với dashboard hoặc màn hình nhiều state sau đăng nhập, ít cần SEO. Cần thiết kế rõ skeleton, loading, error và cache.
+- **Ranh giới `'use client'`:** Giữ phần đọc dữ liệu (`getPokemon()` ở `app/components/page.tsx`, `app/labs/js-after/page.tsx`), giữ bí mật và UI tĩnh trong **Server Component** (tốn `0 KB` JS xuống browser); chỉ gắn `'use client'` quanh phần tối thiểu cần `useState`, event handler hay Web API (như `components/pokedex-filter.tsx`, `components/labs/js-after-launcher.tsx`).
 
-### 2. Khi nào nên tách `next/dynamic()`, lazy load ảnh và dùng `React.memo` để tránh tối ưu sai chỗ?
+### 2. Đặt `next/dynamic()`, lazy load và `React.memo` thế nào để không tối ưu sai chỗ?
 
-- **Tách `next/dynamic()` & Lazy load đúng vị trí:**
-  - Chỉ tách `dynamic(..., { ssr: false })` cho các widget/dataset nặng ít dùng ngay lúc vừa mở trang (như biểu đồ 151 loài ở `/labs/js-after` giúp giảm **42% JS** từ `261,525 B → 151,958 B` và **75% TBT** từ `370 ms → 91 ms`, nâng Performance từ `91 → 100`).
-  - Lazy load ảnh cho thư viện nằm dưới màn hình (`/lazy-load`), nhưng **không** lazy load ảnh banner chính ở đầu trang — ngược lại cần dùng Server Component + WebP + `<Image priority>` (`/labs/banner-after`, giảm LCP từ `2,166 ms → 1,808 ms`, giữ `CLS = 0`).
-- **Dùng `React.memo` có chọn lọc:**
-  - Chỉ bọc `React.memo` khi component tốn chi phí render hoặc render lặp nhiều lần với cùng props (như ô đối chiếu ở `/performance`); tránh bọc tràn lan vì phép so sánh nông (shallow compare) vẫn tốn chi phí và sẽ mất tác dụng nếu truyền object/hàm tạo mới mỗi lượt render.
+- **Chốt nhanh:** Chỉ hoãn tài nguyên **ngoài màn hình đầu** bằng `dynamic()` / lazy load; ưu tiên tải sớm tài nguyên **LCP**; và chỉ bọc `React.memo` cho component nặng hay bị render lặp với cùng props.
+- **Tách `dynamic()` & Lazy load đúng chỗ:**
+  - Tách `next/dynamic(..., { ssr: false })` cho widget/dataset nặng chưa cần ngay lúc vừa vào trang — ở `/labs/js-after`, tách bảng 151 loài giúp giảm **42% JS** (`255,4 → 148,4 kB`), giảm **75% TBT** (`370 → 91 ms`), nâng Performance `91 → 100`.
+  - Lazy load ảnh nằm dưới màn hình (`/lazy-load`), nhưng **tuyệt đối không** lazy load ảnh banner đầu trang — ngược lại cần render ở Server Component kèm WebP và `<Image priority>` (`/labs/banner-after` giảm LCP `2.166 → 1.808 ms`, giữ `CLS = 0`).
+- **Dùng `React.memo` có chọn lọc:** Không bọc tràn lan vì so sánh nông (shallow compare) cũng tốn chi phí; đồng thời nếu component cha tạo object hoặc hàm mới mỗi lần render (không dùng `useCallback`/`useMemo`) thì `React.memo` vẫn chạy lại như thường (như `PerformanceExperiments` phải bọc `onMemo` bằng `useCallback`).
 
-### 3. Ngoài đo Before/After trên Lighthouse (Lab), team nên theo dõi thêm dữ liệu thật (Field data) thế nào?
+### 3. Kết hợp Lab Data (Lighthouse) và Field Data ngoài thực tế ra sao?
 
-- **Phân biệt Lab data và Field data:**
-  - **Lab data (`pnpm benchmark` / Lighthouse):** Chạy trong môi trường mô phỏng có kiểm soát (Chrome headless 158, Lighthouse 13.6.0, mobile preset, RTT 150 ms, thông lượng 1638.4 Kbit/s, CPU giảm tốc 4x, cache lạnh). Ưu điểm là lặp lại công bằng để kiểm chứng thay đổi code trước/sau. Tuy nhiên, benchmark navigation không thu được **INP**.
-  - **Field data (dữ liệu người dùng thật / RUM):** Phản ánh thiết bị, băng thông, cache ấm/lạnh và thao tác thực tế của người dùng cuối (đặc biệt để đo **INP**, LCP và CLS thực tế ở phân vị 75).
-- **Hướng theo dõi cho team:**
-  - Dùng **Lab data** (`pnpm benchmark`) trước khi merge để kiểm tra regression về bundle JS, LCP, CLS, TBT.
-  - Bổ sung **Field data** trên production (thu thập Core Web Vitals qua thư viện `web-vitals` hoặc dữ liệu CrUX theo từng route và nhóm thiết bị) để phát hiện nút thắt mà môi trường lab không mô phỏng hết.
+- **Chốt nhanh:** Dùng **Lab Data** lúc phát triển/CI để so Trước–Sau công bằng, và theo dõi **Field Data** trên production để nắm trải nghiệm thật của người dùng (đặc biệt là **INP**).
+- **Lab Data (`pnpm benchmark` / Lighthouse):** Chạy trong môi trường mô phỏng cố định (Chrome headless 158, Lighthouse 13.6.0, preset mobile, RTT 150 ms, 1638,4 Kbit/s, CPU chậm 4x, cache lạnh). Giúp tái lập công bằng mọi thay đổi code, nhưng benchmark navigation tự động **không thu được INP**.
+- **Field Data (CrUX / thư viện `web-vitals` / RUM):** Lấy số liệu từ máy, trình duyệt và mạng thật của người dùng ở mốc **p75** (đảm bảo ít nhất 75% lượt truy cập đạt chuẩn). Phản ánh đúng độ trễ tương tác **INP**, cache ấm/lạnh và thiết bị yếu mà phòng lab không mô phỏng hết.
 
 ---
 
 ## Phần 2 · 15 câu hỏi kỹ thuật về kiến trúc & demo
 
-1. **Ở route `/csr`, quá trình render dữ liệu diễn ra như thế nào và HTML ban đầu chứa gì?**
-   Route `/csr` (`app/csr/page.tsx`) dùng `CsrPokedex` (Client Component). Khi browser tải trang lần đầu, server chỉ trả về khung layout và trạng thái skeleton. Sau khi trình duyệt tải và thực thi JavaScript, TanStack Query mới gọi `GET /api/pokemon`, nhận JSON rồi dựng danh sách 9 Pokémon lên DOM.
+1. **Ở route `/csr`, quá trình tải dữ liệu diễn ra ra sao và HTML đầu tiên chứa gì?**
+   - **Trả lời:** Server chỉ trả khung layout và skeleton; danh sách Pokémon chỉ xuất hiện sau khi JS tải về và gọi API.
+   - **Trong code:** `app/csr/page.tsx` render `CsrPokedex` (Client Component). Khi JS chạy, TanStack Query gọi `GET /api/pokemon`, nhận JSON rồi dựng 9 thẻ Pokémon lên DOM.
 
-2. **Tại sao `/csr` vẫn có shell prerender trong HTML ban đầu — điều này có mâu thuẫn với CSR không?**
-   Không. Next.js App Router có thể prerender phần khung trang (layout, tiêu đề, skeleton) sẵn vào HTML để người dùng thấy bố cục sớm, còn dữ liệu chính (danh sách Pokémon) vẫn được fetch và render hoàn toàn phía client sau khi có JavaScript.
+2. **Vì sao View Page Source của `/csr` vẫn có khung skeleton — vậy có mâu thuẫn với CSR không?**
+   - **Trả lời:** Không. Next.js prerender sẵn phần vỏ giao diện tĩnh (tiêu đề, khung skeleton) để người dùng đỡ thấy màn hình trắng hoàn toàn.
+   - **Bản chất:** Dữ liệu nghiệp vụ chính vẫn hoàn toàn trống trong HTML ban đầu và chỉ được fetch/render phía browser sau khi chạy JavaScript.
 
-3. **Ở `/ssr`, Server Component lấy dữ liệu qua API mạng hay đọc trực tiếp trên server?**
-   Ở `/ssr` (`app/ssr/page.tsx`), Server Component gọi trực tiếp hàm `getPokemon()` (`lib/pokemon-server.ts`) để đọc fixture JSON trên đĩa của server, không cần mở một HTTP request tới chính nó. Đường HTTP `/api/pokemon` chỉ phục vụ phía trình duyệt trong `/csr` và phần thử nghiệm TanStack Query ở `/performance`.
+3. **Ở `/ssr`, Server Component gọi HTTP `/api/pokemon` hay đọc dữ liệu trực tiếp?**
+   - **Trả lời:** Đọc trực tiếp trên server, không tự gọi HTTP qua mạng nội bộ.
+   - **Trong code:** `app/ssr/page.tsx` gọi thẳng `getPokemon()` (`lib/pokemon-server.ts`) đọc tệp `lib/pokemon.json`. Endpoint `/api/pokemon` chỉ phục vụ browser ở `/csr` và bài thử nghiệm cache tại `/performance`.
 
-4. **Cấu hình nào trong code bắt buộc route `/ssr` render động ở mỗi request và `/ssg` tạo HTML tĩnh lúc build?**
-   Trong `app/ssr/page.tsx`, dòng `export const dynamic = 'force-dynamic'` buộc Next.js render HTML lại theo từng request. Trong `app/ssg/page.tsx`, cặp `export const dynamic = 'force-static'` và `export const revalidate = false` chỉ thị Next.js tạo sẵn HTML tĩnh ở bước `pnpm build` (xuất ra `.next/server/app/ssg.html`) và phục vụ lại cho nhiều lượt truy cập.
+4. **Cấu hình nào bắt buộc `/ssr` chạy mỗi request còn `/ssg` tạo HTML sẵn khi build?**
+   - **Trả lời:** Dùng route segment config `dynamic` (và `revalidate`).
+   - **Trong code:** `app/ssr/page.tsx` đặt `export const dynamic = 'force-dynamic'`; còn `app/ssg/page.tsx` đặt `export const dynamic = 'force-static'` và `export const revalidate = false` để sinh file tĩnh `.next/server/app/ssg.html` lúc `pnpm build`.
 
-5. **Khi dữ liệu trong `lib/pokemon.json` thay đổi, trang `/ssg` có tự cập nhật không và xử lý thực tế thế nào?**
-   Trong cấu hình demo hiện tại (`revalidate = false`), `/ssg` giữ nguyên nội dung cũ cho đến lần `pnpm build` tiếp theo, trong khi `/ssr` và `/api/pokemon` đọc dữ liệu mới ngay khi tải lại. Trong sản phẩm thực tế, nếu nội dung ít đổi nhưng cần làm mới định kỳ, có thể bật Incremental Static Regeneration (`revalidate` theo giây hoặc revalidate theo tag/on-demand).
+5. **Nếu dữ liệu trong `lib/pokemon.json` thay đổi, `/ssg` có tự cập nhật không?**
+   - **Trả lời:** Không tự đổi với cấu hình demo hiện tại (`revalidate = false`), cho tới lần build lại kế tiếp; trong khi `/ssr` và `/api/pokemon` cập nhật ngay khi tải lại trang.
+   - **Trên production:** Bật **ISR** (`revalidate` theo giây hoặc revalidate theo tag/on-demand) để vừa phục vụ nhanh như SSG vừa tự làm mới HTML ngầm theo chu kỳ.
 
-6. **Server/Client Components (RSC) và SSR/SSG khác nhau ở điểm nào — có thể dùng chung trên cùng một route không?**
-   Khác nhau về trục quyết định: **CSR / SSR / SSG** trả lời câu hỏi *khi nào nội dung HTML được tạo* (ở browser, theo từng request trên server, hay lúc build); còn **Server / Client Components** trả lời *mã component chạy ở đâu* (chỉ ở server hay gửi xuống browser để chạy tương tác). Chúng hoàn toàn kết hợp được trên cùng một route: ví dụ một route SSR hoặc SSG vẫn có thể render sẵn HTML ban đầu cho cả Server Component lẫn Client Component (`PokedexFilter`).
+6. **Server/Client Components (RSC) khác gì SSR/SSG — có dùng chung trên 1 trang được không?**
+   - **Trả lời:** Có, vì đây là hai trục quyết định độc lập nhau.
+   - **Phân biệt nhanh:** `CSR / SSR / SSG` quyết định **thời điểm tạo HTML** (ở browser, từng request, hay lúc build); còn `Server / Client Component` quyết định **code chạy ở đâu** (chỉ ở server tốn `0 KB` JS hay gửi xuống browser). Một route `SSR` hoặc `SSG` vẫn render sẵn HTML ban đầu cho cả Server lẫn Client Component (`PokedexFilter`).
 
-7. **Nếu tắt JavaScript trên trình duyệt khi mở `/components`, người dùng có thấy danh sách Pokémon ban đầu không?**
-   Có. Ở `app/components/page.tsx`, Server Component đọc sẵn dữ liệu Pokémon và trả HTML đầy đủ xuống trình duyệt ngay từ phản hồi đầu tiên. Khi tắt JavaScript, người dùng vẫn nhìn thấy danh sách Pokémon, chỉ có phần tương tác của Client Component (`PokedexFilter`: ô tìm kiếm và bộ lọc hệ) là chưa hoạt động.
+7. **Nếu tắt JavaScript trên trình duyệt khi mở `/components`, có thấy danh sách Pokémon không?**
+   - **Trả lời:** Có, danh sách vẫn hiển thị đầy đủ ngay từ HTML đầu tiên.
+   - **Giới hạn khi tắt JS:** Phần tương tác của Client Component `PokedexFilter` (gõ ô tìm kiếm, chọn bộ lọc hệ) sẽ không phản hồi vì không có JavaScript chạy để xử lý state và sự kiện.
 
-8. **Hydration là gì và tại sao ở `/components` người dùng có thể thấy nút/ô nhập trước khi bấm được?**
-   Hydration là bước React trên trình duyệt đối chiếu cây DOM từ HTML sẵn có và gắn event listener, state vào các Client Component. Vì HTML hiển thị được vẽ trước khi gói JavaScript tải xong và hydrate hoàn tất, người dùng có thể nhìn thấy giao diện trước một nhịp ngắn rồi các ô nhập/nút bấm mới thực sự phản hồi (mô phỏng trực tiếp qua hai trạng thái *HTML ban đầu* và *Sau hydration* ở `/components`).
+8. **Hydration là gì và vì sao có khoảnh khắc thấy nút nhưng bấm chưa ăn?**
+   - **Trả lời:** Hydration là bước React trên browser đối chiếu DOM từ HTML sẵn có rồi gắn state và `event listener` cho Client Component.
+   - **Trong demo:** Vì HTML được vẽ ra trước khi chunk JS tải và hydrate xong, mắt thấy nút trước một nhịp ngắn. Route `/components` (`PokedexFilter`) minh họa rõ hai pha này bằng nút chuyển **HTML ban đầu** và **Sau hydration**.
 
-9. **Vì sao tách `PokedexAnalyticsHeavy` bằng `next/dynamic(..., { ssr: false })` ở `/labs/js-after` giúp giảm mạnh cả dung lượng JS lẫn TBT?**
-   Ở `/labs/js-before`, toàn bộ trang bị kéo vào Client Component và import đồng bộ `PokedexAnalyticsHeavy` cùng dữ liệu 151 loài (`lib/kanto-telemetry.json`), nên lúc mở trang trình duyệt phải tải thêm chunk nặng (**261,525 B vs 151,958 B**) và chạy tính toán tổng hợp đồng bộ trên main thread (**TBT 370 ms**). Ở `/labs/js-after`, Server Component dựng phần danh sách chính với **0 KB JS**, còn `dynamic()` chỉ tải và chạy chunk phân tích khi người dùng bấm mở, đưa TBT xuống **91 ms** và Performance lên **100**.
+9. **Vì sao tách `PokedexAnalyticsHeavy` bằng `next/dynamic(..., { ssr: false })` giảm mạnh cả JS lẫn TBT?**
+   - **Trả lời:** Vì loại bỏ toàn bộ mã tính toán và dữ liệu 151 loài khỏi gói tải ban đầu, giữ trang chính làm **Server Component (`0 KB` JS)**.
+   - **Số đo thực tế:** Ở `/labs/js-before`, `JsBeforeClient` đóng gói đồng bộ dữ liệu 151 loài (`lib/kanto-telemetry.json`) khiến bundle nặng `261.525 B` (`255,4 kB`) và chạy đồng bộ đẩy `TBT` lên `370 ms`. Ở `/labs/js-after`, tách qua `JsAfterLauncher` kéo bundle xuống `151.958 B` (`-42%`), `TBT` còn `91 ms` (`-75%`) và Performance đạt `100`.
 
-10. **Tại sao ảnh banner đầu trang nên gắn `priority` (hoặc `preload` ở Next 16) thay vì dùng `loading="lazy"` mặc định?**
-    Ảnh banner nằm ngay vùng nhìn thấy đầu tiên (above-the-fold) thường là phần tử **LCP**. Nếu để `loading="lazy"` hoặc đợi client component hydrate (như `/labs/banner-before`), trình duyệt chỉ bắt đầu tải ảnh sau CSS và JS. Khi render trong Server Component kèm `<Image priority fetchPriority="high" />` và định dạng WebP gọn nhẹ (`/labs/banner-after`), Next.js chèn sẵn `<link rel="preload" as="image">` trong HTML `<head>` và khai báo `width/height` giữ chỗ, giúp tải banner sớm nhất (LCP giảm từ `2,166 ms → 1,808 ms`) và giữ `CLS = 0`.
+10. **Vì sao banner đầu trang phải gắn `priority` + WebP thay vì để `loading="lazy"` mặc định?**
+    - **Trả lời:** Banner nằm ngay màn hình đầu là phần tử **LCP** — trì hoãn nó bằng `loading="lazy"` hay đợi Client hydrate (`BannerBeforeClient`) khiến trình duyệt tải ảnh sau cùng, làm LCP rất chậm.
+    - **Giải pháp (`/labs/banner-after`):** Render banner bằng Server Component dùng ảnh WebP gọn (~`30,6 KB` so với PNG ~`989 KB`), khai báo đủ `width/height` giữ khung (`CLS = 0`) và gắn `<Image priority fetchPriority="high" />` để Next.js chèn `<link rel="preload" as="image">` ngay trong `<head>`, giúp LCP giảm `2.165,9 → 1.808,1 ms` (`-17%`).
 
-11. **Cache của TanStack Query khác gì với HTTP/Static cache của trình duyệt hoặc CDN?**
-    Cache của TanStack Query nằm trong **bộ nhớ ứng dụng (in-memory)** trên JavaScript runtime, quản lý theo `queryKey`, `staleTime` và hỗ trợ invalidation/refetch chủ động ngay trong UI (như nút *Ẩn danh sách* / *Mở lại danh sách* trong 60 giây hoặc *Gọi lại API* ở `/performance`). Trong khi đó, HTTP/Static cache nằm ở tầng mạng, trình duyệt, Next.js build output (`/ssg`) hoặc CDN, được điều khiển bởi HTTP header (`Cache-Control`, `ETag`...) và tồn tại độc lập với React state.
+11. **Cache của TanStack Query khác gì HTTP/Static cache (`Cache-Control`, `ETag`, CDN)?**
+    - **HTTP / Static Cache (tầng mạng & CDN):** Lưu file HTML tĩnh (`/ssg`) hoặc response HTTP tại trình duyệt/CDN để giảm TTFB. `Cache-Control` quy định *thời hạn dùng lại mà không hỏi server*; còn `ETag` là *mã vân tay phiên bản* để kiểm tra khi hết hạn (nếu chưa đổi, server trả `304` thay vì gửi lại dữ liệu).
+    - **TanStack Query Cache (tầng RAM ứng dụng):** Lưu JSON theo `queryKey` trong bộ nhớ JS runtime (trình duyệt), giữ tươi theo `staleTime` (`60s` ở `/performance`) để đóng mở lại danh sách ngay lập tức không gọi lại API, đồng thời quản lý `loading`, `error`, `retry` và refetch chủ động.
 
-12. **Có nên bọc `React.memo` cho mọi component để tối ưu hiệu năng không?**
-    Không nên bọc tràn lan. `React.memo` chỉ có thể bỏ qua một lượt render lại khi toàn bộ props không thay đổi theo so sánh nông (shallow comparison), và bản thân phép so sánh props cũng tốn chi phí; ngoài ra nếu state nội bộ hoặc context bên trong đổi thì component vẫn render lại. Như thí nghiệm ở `/performance`, chỉ nên áp dụng khi đã đo được component đó render lại thường xuyên với props giữ nguyên và phép tính/DOM bên trong thực sự tốn thời gian.
+12. **Có nên bọc `React.memo` cho tất cả component để tối ưu hiệu năng?**
+    - **Trả lời:** Không — bọc tràn lan vừa tốn chi phí so sánh props, vừa dễ vô hiệu hóa nếu prop thay tham chiếu liên tục.
+    - **Cơ chế & bẫy hay gặp:** `React.memo` chỉ bỏ qua render khi *tất cả props giống nhau theo so sánh nông* và state nội bộ không đổi. Nếu component cha tạo mới object hoặc callback mỗi lần render (thiếu `useMemo`/`useCallback`), phép so sánh vẫn báo khác và component con vẫn vẽ lại.
 
-13. **Lazy loading (`next/dynamic` hoặc trì hoãn tải ảnh) có đánh đổi gì và khi nào không nên dùng?**
-    Lazy loading giúp giảm dung lượng JavaScript và tài nguyên cần tải ở lần mở trang đầu tiên (như `PokedexAnalyticsHeavy` ở `/labs/js-after`, `HabitatChart` ở `/performance` hay ảnh cuộn trong `/lazy-load`). Đánh đổi là ở lần đầu người dùng mở/cuộn tới tính năng đó, trình duyệt phải chờ tải chunk/ảnh và thực thi trước khi hiển thị. Vì vậy **không nên** lazy load phần tử chính nằm ngay trong màn hình đầu tiên (như ảnh banner LCP).
+13. **Lazy loading (`next/dynamic`, trì hoãn tải ảnh) có đánh đổi gì và khi nào tránh dùng?**
+    - **Đánh đổi:** Giảm tải khi mở trang lần đầu, nhưng ngay lần đầu người dùng bấm mở widget hoặc cuộn tới ảnh mới bắt đầu tải chunk/ảnh nên có độ trễ nhỏ (loading state).
+    - **Khi nào tránh:** Không bao giờ lazy load thành phần hiển thị ngay trong khung nhìn đầu tiên (đặc biệt ảnh banner LCP hay nút thao tác chính).
 
-14. **Trong bảng đo Lighthouse, tại sao có chỉ số TBT mà không có INP — TBT có thay thế được INP không?**
-    Không. **TBT (Total Blocking Time)** chỉ đo tổng thời gian luồng chính bị chặn bởi các long task trong lúc **tải trang ban đầu** ở môi trường lab (Lighthouse Navigation). Trong khi đó, **INP (Interaction to Next Paint)** đo độ trễ từ lúc người dùng thực sự tương tác (nhấp chuột, gõ phím) cho tới frame hiển thị tiếp theo xuyên suốt phiên sử dụng. TBT chỉ giúp cảnh báo sớm nguy cơ tắc luồng chính lúc tải, không thay thế được đo INP qua DevTools Performance hoặc dữ liệu người dùng thật (field data).
+14. **Vì sao bảng Lighthouse chỉ có `TBT` mà không có `INP` — `TBT` có thay thế được `INP` không?**
+    - **Trả lời:** Không — hai chỉ số đo hai pha khác nhau, `TBT` chỉ dùng để cảnh báo sớm.
+    - **Khác biệt:** **TBT** đo thời gian luồng chính bị JS chặn *lúc tải trang ban đầu* trong lab (không cần người bấm); còn **INP** đo độ trễ phản hồi thật khi người dùng *click hoặc gõ phím* xuyên suốt phiên dùng, bắt buộc phải đo bằng Chrome Performance trace hoặc Field Data.
 
-15. **Số liệu đo ngày 27/11/2026 trên repo cho thấy điều gì — có thể kết luận SSR luôn nhanh nhất mọi lúc không?**
-    Không. Theo kết quả đo trung vị 3 lượt trên Chrome 158 / Lighthouse 13.6.0 (mobile preset, server local đọc fixture tại chỗ):
-    - **So sánh kiểu render:** `/ssr` đạt Performance `99`, FCP/LCP `606.5 ms`, TBT `101 ms`, JS `142,659 B` (10 req); `/ssg` đạt Performance `100`, FCP/LCP `755.9 ms`, TBT `80 ms`, JS `142,659 B` (10 req); `/csr` đạt Performance `99`, FCP/LCP `757.9 ms`, TBT `121 ms`, JS `187,969 B` (15 req).
-    - **Trước / Sau tối ưu:** Tối ưu JS (`/labs/js-before` → `/labs/js-after`) cải thiện Performance `91 → 100`, giảm TBT `370 → 91 ms` (`-75%`) và JS `261,525 → 151,958 B` (`-42%`); tối ưu banner `priority` + WebP (`/labs/banner-before` → `/labs/banner-after`) cải thiện Performance `99 → 100` và giảm LCP `2,165.9 → 1,808.1 ms` (`-17%`, CLS `0`).
-    Kết quả phản ánh đúng điều kiện dữ liệu nhẹ đọc tại chỗ; ở hệ thống thật nếu SSR phải chờ API/DB chậm từ xa thì TTFB và LCP có thể xấu hơn SSG rất nhiều.
+15. **Số đo ngày 27/11/2026 cho thấy SSR có LCP thấp hơn SSG (`606,5 ms` vs `755,9 ms`) — vậy SSR luôn nhanh hơn SSG?**
+    - **Trả lời:** Không. Con số này đúng trong điều kiện benchmark local đọc tệp JSON nhỏ tại chỗ (`chrome 158`, `lighthouse 13.6.0`, median 3 lượt preset mobile):
+      - **Render (`9 Pokémon`):** `/ssr` (`606,5 ms` LCP, `101 ms` TBT, `142.659 B`, điểm `99`); `/ssg` (`755,9 ms` LCP, `80 ms` TBT, `142.659 B`, điểm `100`); `/csr` (`757,9 ms` LCP, `121 ms` TBT, `187.969 B` / `15 req`, điểm `99`).
+      - **Before / After:** `dynamic()` nâng Performance `91 → 100`, giảm TBT `370 → 91 ms` (`-75%`), JS `261.525 → 151.958 B` (`-42%`); Banner `priority` + WebP nâng Performance `99 → 100`, giảm LCP `2.165,9 → 1.808,1 ms` (`-17%`), `CLS = 0`.
+    - **Kết luận thực tế:** Trên production khi nhiều người truy cập hoặc SSR phải đợi query DB/API từ xa, TTFB và LCP của SSR sẽ tăng vọt, trong khi file tĩnh **SSG phát qua CDN** luôn giữ tốc độ ổn định nhất.

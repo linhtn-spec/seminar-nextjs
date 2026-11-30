@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Mở [http://127.0.0.1:3000](http://127.0.0.1:3000). Khi trình bày View Page Source, cache, `<link rel="preload">` hay Network, hãy sử dụng production:
+Mở [http://localhost:3000](http://localhost:3000). Khi trình bày View Page Source, cache, `<link rel="preload">` hay Network, hãy sử dụng production:
 
 ```sh
 pnpm typecheck

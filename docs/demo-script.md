@@ -39,7 +39,7 @@
 
 ### Slide 7 · SSG: HTML tạo khi build · 3:25–4:05
 
-**Nói:** “Với **SSG**, toàn bộ việc đọc dữ liệu và tạo HTML làm gọn một lần duy nhất lúc đóng gói build, rồi đẩy hết file tĩnh lên **CDN** (hệ thống máy chủ phân phối đặt ở gần người dùng). Người dùng bấm vào là CDN phát thẳng về ngay nên tốc độ cực nhanh, server nhàn mà trình duyệt cũng thoáng nhẹ (**TBT rất thấp**). Điểm duy nhất cần để ý là nội dung giữ nguyên tới lần build tiếp theo — trừ khi mình bật cơ chế **ISR** để server tự cập nhật ngầm theo chu kỳ. Nên với blog, tài liệu, landing page hay danh mục ít đổi thì SSG gần như là lựa chọn mặc định. Giờ nói lý thuyết vậy đủ rồi — mình qua bảng tổng kết và mở trình duyệt lên soi tận mắt xem cả ba khác nhau thế nào.”
+**Nói:** “Với **SSG** (*Static Site Generation*), toàn bộ việc đọc dữ liệu và tạo sẵn file HTML làm gọn một lần ngay lúc build đóng gói, rồi đẩy thẳng lên **CDN** — tức mạng lưới máy chủ đặt rải gần người dùng. Ai vào trang thì trạm CDN gần nhất phát ngay file HTML có sẵn về, không phải chờ server gốc tính lại nên tốc độ cực nhanh, trình duyệt cũng đỡ gánh JS vẽ lại khung trang nên **TBT rất thấp**. Đổi lại, nội dung sẽ nằm tĩnh tới lần build sau. Nếu cần cập nhật định kỳ mà ngại build lại cả hệ thống, mình bật thêm **ISR** (*Incremental Static Regeneration* — tái tạo trang tĩnh ở chế độ nền): chỉ cần hẹn chu kỳ làm mới, chẳng hạn 60 giây, người dùng vẫn nhận ngay bản tĩnh sẵn trên CDN cho mượt, còn quá hạn đó server tự âm thầm dựng lại bản mới ở phía sau cho lượt tiếp theo. Nên với blog, tài liệu (docs), landing page hay danh mục ít đổi, SSG là lựa chọn mặc định. Giờ mình qua bảng tổng kết và mở trình duyệt lên soi tận mắt xem cả ba khác nhau cỡ nào.”
 
 ### Slide 8 · So sánh nhanh: CSR, SSR và SSG & Demo 1 · 4:05–6:00
 

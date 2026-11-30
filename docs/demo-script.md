@@ -15,15 +15,15 @@
 
 ### Slide 1 · Mở đầu · 0:00–0:30
 
-**Nói:** “Chào mọi người. Mình là Thái Ngọc Linh, hôm nay sẽ đại diện nhóm cùng bạn Vương An Khang chia sẻ chuyên đề **Lộ trình Frontend** qua ứng dụng thực hành **Pokédex Lab**. Chắc hẳn ai làm web cũng từng gặp cảnh bấm vào một trang mà chờ mãi chưa lên nội dung, hoặc thấy nút rõ ràng rồi mà bấm bị khựng — cảm giác cực kỳ khó chịu. Chiều nay tụi mình sẽ đi sâu xem vì sao lại bị như vậy và làm sao để chọn đúng cách render, tối ưu hiệu năng có số đo **Lighthouse** kiểm chứng đàng hoàng.”
+**Nói:** “Chào mọi người. Mình là Thái Ngọc Linh, hôm nay sẽ đại diện nhóm cùng bạn Vương An Khang chia sẻ chuyên đề **Lộ trình Frontend** qua ứng dụng thực hành **Pokédex Lab**. Chắc hẳn ai làm web cũng từng gặp cảnh bấm vào một trang mà chờ mãi chưa lên nội dung, hoặc thấy nút rõ ràng rồi mà bấm bị khựng — cảm giác cực kỳ khó chịu. Chiều nay tụi mình sẽ đi đúng tinh thần **hiểu đúng, làm nhanh, đo chuẩn**: chọn đúng cách render, nắm rõ Core Web Vitals và tối ưu hiệu năng có số đo **Lighthouse** kiểm chứng đàng hoàng.”
 
 ### Slide 2 · Nội dung trình bày · 0:30–1:00
 
-**Nói:** “Bài nói gói gọn trong khoảng 18–20 phút theo đúng trình tự xử lý bài toán ngoài thực tế: mở đầu nắm nhanh xem mình cần tối ưu chỉ số nào; Phần 1 làm rõ bản chất **CSR, SSR, SSG** và ranh giới **Server/Client Components**; Phần 2 mới là chỗ thú vị nhất — đi sâu vào **Core Web Vitals**, bóc tách từ JS, ảnh, cache tới re-render rồi chạy đo **Lighthouse Trước/Sau** để thấy con số nhảy ra sao; cuối cùng là phần hỏi đáp.”
+**Nói:** “Bài nói gói gọn trong khoảng 18–20 phút theo đúng trình tự xử lý bài toán ngoài thực tế: mở đầu nắm nhanh xem mình cần tối ưu chỉ số nào; Phần 1 từ slide 5 tới 12 làm rõ bản chất **CSR, SSR, SSG**, ranh giới **Server/Client Components** và **Hydration**; Phần 2 từ slide 13 tới 22 mới là trọng tâm thực chiến — đi sâu **Core Web Vitals**, bóc tách từ giảm JS, tối ưu ảnh, cache tới re-render rồi đối chiếu số **Lighthouse Trước/Sau**; cuối cùng là phần **Q&A** để mọi người trao đổi.”
 
 ### Slide 3 · Bài toán: Tối ưu hiệu năng Web · 1:00–1:35
 
-**Nói:** “Trước khi lao vào kỹ thuật, mình thống nhất bài toán ở ba điểm chính. Thực tế một trang web chậm hiếm khi chỉ do một chỗ — nó hay bị **LCP chậm** và **TBT cao**, tức nội dung chính hiện trễ mà trình duyệt lại bị nghẽn vì HTML trả muộn, JS quá nặng, ảnh to hoặc gọi API thừa. Vậy giải pháp không phải sửa mò từng dòng, mà là chọn đúng kiểu render từ gốc rồi tối ưu trúng vào những điểm nghẽn đó — và quan trọng nhất là mọi thứ đều đo kiểm sòng phẳng bằng Lighthouse trên Pokédex Lab. Mình bắt đầu luôn từ Phần 1 với câu chuyện chọn kiến trúc render.”
+**Nói:** “Trước khi lao vào kỹ thuật, mình thống nhất bài toán ở ba điểm chính trên màn hình. Thực tế một trang web có chỉ số tải kém — hay gặp nhất là **LCP chậm** và **TBT tăng cao** — thường do gói JS nặng, ảnh kích thước lớn hoặc gọi API thừa. Vậy giải pháp không phải sửa mò từng dòng, mà là **chọn đúng kiểu render** từ gốc rồi **tối ưu trúng** vào JS, ảnh, cache — và quan trọng nhất là mọi thứ đều **đo kiểm bằng Lighthouse** qua 3 kiểu render lẫn Trước/Sau sửa code. Mình bắt đầu luôn Phần 1 với câu chuyện phân loại rendering.”
 
 ### Slide 4 · Phân loại rendering theo 2 trục · 1:35–2:10
 
@@ -31,15 +31,15 @@
 
 ### Slide 5 · CSR: dữ liệu hiện sau JavaScript · 2:10–2:45
 
-**Nói:** “Đầu tiên là **CSR** — tức là trình duyệt tự lo hết. Như sơ đồ trên slide, server chỉ trả về cái khung HTML gần như trống kèm gói JS; trình duyệt phải tải JS, chạy xong rồi mới gọi API lấy dữ liệu về vẽ lên màn hình. Làm kiểu này server rất khỏe và các màn hình tương tác phức tạp chạy mượt lắm, nhưng đổi lại người dùng vào trang lần đầu phải đợi hơi lâu — vừa chờ JS vừa chờ API nên **LCP dễ chậm** và không lợi cho SEO. Vì vậy CSR hợp nhất cho mấy màn hình quản trị hay dashboard sau đăng nhập. Thế còn những trang công khai cần SEO và không thể bắt người dùng nhìn khung trắng đợi API thì sao? Lúc đó mình đẩy việc dựng HTML lên server với **SSR**.”
+**Nói:** “Đầu tiên là **CSR** — tức là trình duyệt tự lo hết. Như sơ đồ trên slide, server chỉ trả về cái khung HTML gần như trống kèm gói JS; trình duyệt phải tải JS, chạy xong rồi mới gọi API lấy dữ liệu về vẽ lên màn hình. Làm kiểu này server rất nhẹ và tương tác mượt mà lắm, nhưng đổi lại người dùng vào trang lần đầu phải đợi hơi lâu — vừa chờ tải JS vừa chờ API nên **LCP dễ chậm** và không lợi cho SEO. Vì vậy CSR hợp nhất cho màn hình dashboard sau đăng nhập, hoặc những **widget nhiều state** tương tác liên tục như bộ lọc hay biểu đồ động. Thế còn những trang công khai cần SEO và không thể bắt người dùng nhìn khung trắng đợi API thì sao? Lúc đó mình đẩy việc dựng HTML lên server với **SSR**.”
 
 ### Slide 6 · SSR: HTML theo từng request · 2:45–3:25
 
-**Nói:** “Ở **SSR**, luồng chạy đảo ngược lên máy chủ: cứ có request tới là server lấy dữ liệu mới nhất, ghép sẵn HTML đầy đủ rồi mới trả về, nên trình duyệt nhận xong là thấy nội dung ngay — rất lợi cho SEO và cá nhân hóa theo từng tài khoản. Tất nhiên cái gì cũng có cái giá của nó: lượt truy cập càng đông server càng gồng CPU, API phía sau mà chậm là trang đứng đợi theo. Khoan đã — nghĩ thử một tình huống rất đời thường nhé: nếu 10.000 người cùng vào đọc một bài tin tức giống hệt nhau, chẳng lẽ server cứ ngồi ghép lại cái HTML đó 10.000 lần? Nghe hơi phí tài nguyên đúng không ạ? Đó chính là lý do mình cần **SSG**.”
+**Nói:** “Ở **SSR**, luồng chạy đảo ngược lên máy chủ: cứ có request tới là server lấy dữ liệu mới nhất, ghép sẵn HTML đầy đủ rồi mới trả về, nên trình duyệt nhận xong là thấy nội dung ngay — rất lợi cho SEO và cá nhân hóa. Tất nhiên cái gì cũng có giá của nó: lượt truy cập càng đông server càng tốn CPU, API phía sau mà chậm là kéo **LCP tăng** theo ngay. Nên SSR hợp cho trang cần dữ liệu luôn mới hoặc hiển thị riêng theo từng **user / session**. Khoan đã — nghĩ thử một tình huống rất đời thường nhé: nếu 10.000 người cùng vào đọc một bài tin tức giống hệt nhau, chẳng lẽ server cứ ngồi ghép lại cái HTML đó 10.000 lần? Nghe hơi phí tài nguyên đúng không ạ? Đó chính là lý do mình cần **SSG**.”
 
 ### Slide 7 · SSG: HTML tạo khi build · 3:25–4:05
 
-**Nói:** “Với **SSG**, toàn bộ việc đọc dữ liệu và tạo HTML làm gọn một lần duy nhất lúc đóng gói build, rồi đẩy hết file tĩnh lên **CDN** (hệ thống máy chủ phân phối đặt ở gần người dùng). Người dùng bấm vào là CDN phát thẳng về ngay nên tốc độ cực nhanh, server nhàn mà trình duyệt cũng thoáng nhẹ (**TBT thấp**). Điểm duy nhất cần để ý là nội dung giữ nguyên tới lần build tiếp theo — trừ khi mình bật cơ chế **ISR** để server tự cập nhật ngầm theo chu kỳ. Nên với blog, tài liệu hay trang giới thiệu ít đổi thì SSG gần như là lựa chọn mặc định. Giờ nói lý thuyết vậy đủ rồi — mình qua bảng tổng kết và mở trình duyệt lên soi tận mắt xem cả ba khác nhau thế nào.”
+**Nói:** “Với **SSG**, toàn bộ việc đọc dữ liệu và tạo HTML làm gọn một lần duy nhất lúc đóng gói build, rồi đẩy hết file tĩnh lên **CDN** (hệ thống máy chủ phân phối đặt ở gần người dùng). Người dùng bấm vào là CDN phát thẳng về ngay nên tốc độ cực nhanh, server nhàn mà trình duyệt cũng thoáng nhẹ (**TBT rất thấp**). Điểm duy nhất cần để ý là nội dung giữ nguyên tới lần build tiếp theo — trừ khi mình bật cơ chế **ISR** để server tự cập nhật ngầm theo chu kỳ. Nên với blog, tài liệu, landing page hay danh mục ít đổi thì SSG gần như là lựa chọn mặc định. Giờ nói lý thuyết vậy đủ rồi — mình qua bảng tổng kết và mở trình duyệt lên soi tận mắt xem cả ba khác nhau thế nào.”
 
 ### Slide 8 · So sánh nhanh: CSR, SSR và SSG & Demo 1 · 4:05–6:00
 
@@ -53,11 +53,11 @@
 
 ### Slide 10 · Server và Client Components · 6:35–7:15
 
-**Nói:** “Theo mặc định, component trong Next.js chạy hoàn toàn trên Server — đọc DB trực tiếp, giữ bí mật API key an toàn, mà sướng nhất là tốn **0 KB JavaScript** gửi xuống trình duyệt. Chỉ chỗ nào thật sự có state, có bấm nút hay tương tác người dùng mới gắn `'use client'`. Ngoài dự án thật mình gặp rất nhiều trường hợp quen tay đặt `'use client'` ngay ở `page.tsx` bọc tuốt bên ngoài chỉ vì một ô tìm kiếm nhỏ xíu bên trong — thế là kéo cả đống logic tĩnh xuống thành JS hết. Nguyên tắc vàng ở đây rất đơn giản: **đẩy `'use client'` xuống sát phần tương tác nhất có thể**.”
+**Nói:** “Theo mặc định, component trong Next.js chạy hoàn toàn trên Server — đọc DB trực tiếp, giữ bí mật API key an toàn, mà sướng nhất là tốn **0 KB JavaScript** gửi xuống trình duyệt. Chỉ chỗ nào cần nút bấm, ô lọc, form — tức là có **state, `useEffect` hay Web API** của trình duyệt — thì mới gắn `'use client'`. Ngoài dự án thật mình gặp rất nhiều trường hợp quen tay đặt `'use client'` ngay ở `page.tsx` bọc tuốt bên ngoài chỉ vì một ô tìm kiếm nhỏ xíu bên trong — thế là kéo cả đống logic tĩnh xuống thành JS hết. Nguyên tắc vàng ở đây rất đơn giản: **đẩy `'use client'` xuống sát phần tương tác nhất có thể**.”
 
 ### Slide 11 · Khi nào dùng Server / Client? & Demo · 7:15–8:25
 
-**Nói:** “Nhìn vào cây thành phần này là thấy cách làm sạch: trang `<Page />` ở trên Server cứ việc đọc dữ liệu trước, rồi chỉ truyền mảng đó xuống nhánh `<Filter />` nhỏ ở Client để xử lý tìm kiếm. Mình mở route `/components` ra để vừa xem cấu trúc code vừa thử ngay thời điểm trước và sau khi JS chạy.”
+**Nói:** “Nhìn vào cây thành phần này là thấy cách chia việc rất sạch: phần `<Page />` trên Server đảm nhiệm việc tải dữ liệu và giữ bí mật khóa API hay logic nhạy cảm ở phía máy chủ, rồi chỉ truyền mảng kết quả xuống đúng nhánh `<Filter />` nhỏ ở Client — nơi cần state, sự kiện và Web API của trình duyệt để lọc tìm kiếm. Mình mở route `/components` ra để vừa xem cấu trúc code vừa thử ngay thời điểm trước và sau khi JS chạy.”
 
 **Demo (khoảng 1 phút):** Mở [/components](http://localhost:3000/components) song song với `app/components/page.tsx` và `components/pokedex-filter.tsx`. Chỉ rõ `getPokemon()` chạy trên server và `'use client'` chỉ bao quanh `PokedexFilter`. Bấm thử nút **HTML ban đầu** để thấy danh sách đã hiện sẵn trong HTML nhưng ô lọc bị khóa trước khi hydrate, rồi chuyển sang **Sau hydration** và gõ `"Pikachu"` để minh họa phần tương tác hoạt động ngay trên trình duyệt.
 
@@ -71,7 +71,7 @@
 
 ### Slide 14 · Lab Data và Field Data · 9:50–10:25
 
-**Nói:** “Chỗ này mình cần phân biệt nhanh hai nguồn lấy số là **Lab Data** và **Field Data** — hiểu nôm na là *đo trong phòng thử* với *đo ngoài đời thật*. Lab Data dùng Lighthouse hay DevTools chạy trên cấu hình máy và mạng cố định sẵn; nhờ điều kiện giống hệt nhau nên cực kỳ công bằng để kiểm chứng xem sửa đoạn code vừa rồi có làm web nhanh hơn thật không — đó là lý do toàn bộ bài đo Trước/Sau hôm nay dùng Lab Data. Còn Field Data mới là số liệu từ máy và mạng thật của người dùng chạy production qua Chrome (CrUX) hoặc thư viện `web-vitals`, thường lấy mốc **p75** nghĩa là bảo đảm ít nhất 75% lượt truy cập đạt ngưỡng tốt. Chỉ có dữ liệu thật này mới đo chuẩn được **INP** từ thao tác bấm, gõ của người dùng thật.”
+**Nói:** “Chỗ này mình cần phân biệt nhanh hai nguồn lấy số là **Lab Data** và **Field Data** — hiểu nôm na là *đo mô phỏng khi code* với *đo ngoài thực tế*. Lab Data dùng Lighthouse hay DevTools chạy trên cấu hình máy và mạng cố định sẵn; nhờ điều kiện giống hệt nhau nên cực kỳ công bằng để so sánh xem sửa đoạn code vừa rồi có làm web nhanh hơn thật không — đó là lý do phần demo hôm nay dùng Lab Data. Còn lên production, Field Data mới là số liệu từ máy và mạng thật của người dùng qua Chrome (CrUX) hoặc thư viện `web-vitals`, thường lấy mốc **p75** nghĩa là bảo đảm ít nhất 75% lượt truy cập đạt ngưỡng tốt — và chỉ dữ liệu thật này mới đo chuẩn được **INP** từ thao tác thật của người dùng. Giờ để chạy Lab Data với Lighthouse sao cho chuẩn xác, mình xem ba quy chuẩn ở slide kế tiếp.”
 
 ### Slide 15 · Quy chuẩn đo Lighthouse công bằng · 10:25–10:55
 
@@ -83,7 +83,7 @@
 
 **Demo (khoảng 1 phút):** Mở [/benchmark](http://localhost:3000/benchmark), chỉ vào biểu đồ LCP và bảng tổng quan của CSR, SSR, SSG. Giải thích nhanh: CSR nặng JS và nhiều request hơn vì tải thêm thư viện fetch client và gọi `/api/pokemon`, còn SSR đọc fixture cục bộ tại chỗ nên có FCP/LCP thấp (`607 ms`), nhưng thực tế tải lớn ở production SSG vẫn ổn định nhất nhờ CDN.
 
-### Slide 17 · Giảm JS ban đầu & Lazy load · 12:10–13:50
+### Slide 17 · Giảm JS ban đầu & Lazy load (Hạ TBT) · 12:10–13:50
 
 **Nói:** “Từ bảng đo vừa rồi lộ rõ nguyên nhân đầu tiên cần xử lý là **tải thừa JS và tài nguyên khi mới mở trang**. Cách làm gọn ở đây gồm ba bước: những danh sách tĩnh không tương tác giữ nguyên ở **Server Component** cho tốn 0 KB JS; mấy phần nặng nhưng ít ai bấm xem ngay — ví dụ bảng phân tích 151 loài Pokémon — dùng **`next/dynamic()`** tách thành chunk rời, khi nào người dùng bấm mở mới nạp; và tương tự cho ảnh nằm tít dưới màn hình thì **lazy load** theo cuộn chuột, nhưng nhớ tuyệt đối đừng lazy load cái ảnh banner đầu trang kẻo tự tay kéo chậm LCP. Giờ mình bật DevTools lên xem trực tiếp trên Network luôn.”
 
@@ -91,19 +91,19 @@
 
 **Demo B · Lazy load ảnh khi cuộn (khoảng 35 giây):** Chuyển sang [http://localhost:3000/lazy-load](http://localhost:3000/lazy-load), trong DevTools đổi bộ lọc từ **JS** sang **Img**, bấm **Clear (`🚫`)** rồi **F5 (Tải lại)** — chỉ ảnh đầu tiên ở màn hình trên tải trước. Sau đó cuộn **bên trong khung thư viện ảnh** để thấy `rendering-lab.webp` và `benchmark-lab.webp` chỉ bắt đầu tải khi lọt vào vùng nhìn thấy.
 
-### Slide 18 · Tối ưu ảnh & Tải sớm banner (`priority`) · 13:50–14:55
+### Slide 18 · Tối ưu ảnh & Banner priority (Giảm LCP · CLS = 0) · 13:50–14:55
 
 **Nói:** “Thấy rõ chưa ạ: JS thừa và ảnh ở dưới thì hoãn lại, nhưng với chính tấm **banner ngay đầu màn hình** — thứ quyết định chỉ số **LCP** — lại phải kéo về càng sớm càng tốt. Một lỗi ngoài thực tế rất hay gặp là để banner PNG nặng gần một megabyte mà quên gắn `priority`, thành ra trình duyệt tải xong hết JS mới lọ mọ tải banner. Mình xử lý gọn bằng ba cách: gắn **`priority`** lên `<Image>` để Next.js tự chèn thẻ preload ngay trong `<head>`, nén từ PNG **989 KB** xuống WebP còn **30,6 KB** (nhẹ đi gần **97%**), và khai báo đủ `width`, `height` giữ chỗ sẵn nên **CLS = 0**. Xem cột Waterfall trên Network là thấy sự khác biệt tức thì.”
 
 **Demo (khoảng 1 phút):** Trong DevTools tab **Network**, chuyển bộ lọc về **All** (giữ **Disable cache**) để nhìn trọn thứ tự tải HTML, script và ảnh. Mở [http://localhost:3000/labs/banner-before](http://localhost:3000/labs/banner-before) và bấm **F5**: trong cột Waterfall, ảnh PNG nặng (`banner-kanto-raw.png`, ~989 KB) mãi tới sau các file JS mới bắt đầu tải. Chuyển sang [http://localhost:3000/labs/banner-after](http://localhost:3000/labs/banner-after) rồi bấm **F5**: ảnh WebP gọn nhẹ (`banner-kanto.webp`, ~30,6 KB) được ưu tiên `High` và tải ngay đầu danh sách ngay sau document HTML.
 
-### Slide 19 · Cache đa tầng & Quản lý Server State · 14:55–15:35
+### Slide 19 · Cache đa tầng & Server State (Giảm Request) · 14:55–15:35
 
 **Nói:** “Nãy giờ mình lo tối ưu cho **lần đầu mở trang**. Thế còn lúc người dùng đóng mở lại danh sách hay chuyển trang thì sao để không phải gửi đi gọi lại cùng một dữ liệu? Câu trả lời nằm ở **Cache đa tầng** gồm hai lớp rõ ràng. Ở lớp mạng bên ngoài, trang tĩnh dựng sẵn bằng SSG mình đặt trên **CDN** — mạng máy chủ đặt gần khu vực người dùng nhất, giúp giảm mạnh thời gian chờ byte phản hồi đầu tiên (**TTFB — *Time to First Byte***). Đi kèm là hai quy tắc HTTP quen thuộc: **`Cache-Control`** giống như *hạn sử dụng*, dặn trình duyệt và CDN cứ lấy bản cũ dùng lại trong thời gian còn hạn mà khỏi hỏi lại server; còn **`ETag`** giống như *mã vân tay kiểm tra phiên bản* — khi hết hạn, trình duyệt gửi mã này lên kiểm tra nhanh, nếu server báo nội dung chưa đổi thì dùng lại bản cũ luôn, đỡ mất công tải lại cả gói lớn. Còn ở lớp thứ hai trong trình duyệt với dữ liệu động lấy từ API — gọi là **Server State** vì dữ liệu gốc nằm ở server, có thể cũ đi hoặc rớt mạng — tụi mình dùng **TanStack Query**. Thư viện gắn cho mỗi API một nhãn tên (**`queryKey`**) để lưu tạm kết quả vào RAM trình duyệt và đặt độ tươi (**`staleTime`**) là **60 giây**: trong 1 phút đó người dùng ẩn rồi mở lại là hiện ngay tức thì mà không phát sinh request mới, đồng thời lo sẵn trạng thái loading, báo lỗi hay thử lại. Nhưng chưa hết — nhiều khi chẳng gọi API nào mà UI vẫn khựng, lý do nằm ở Slide 20.”
 
-### Slide 20 · React.memo & Kiểm soát re-render · 15:35–16:55
+### Slide 20 · React.memo & Kiểm soát re-render (Giảm TBT) · 15:35–16:55
 
-**Nói:** “Lý do nằm ngay bên trong vòng đời React: mặc định hễ state của component cha đổi là đám component con bên dưới cứ vẽ lại hết, dù props truyền cho nó không hề đổi. Nếu component con nặng nề, mấy lượt render thừa đó tốn CPU và kéo **TBT** tăng lên. Bọc **`React.memo`** giúp React so sánh nhanh props cũ và mới: giống nhau thì giữ nguyên UI cũ cho nhẹ máy. Tuy nhiên một kinh nghiệm thực tế là **đừng bọc `React.memo` tràn lan** mọi chỗ — vì việc so sánh props cũng tốn chi phí, mà hễ cha tạo mới object hay arrow function mỗi lần render thì `React.memo` vẫn vẽ lại như thường. Mình qua thẳng trang `/performance` để test trực tiếp cả `React.memo` lẫn cache 60 giây của TanStack Query.”
+**Nói:** “Lý do nằm ngay bên trong vòng đời React: mặc định hễ state của component cha đổi là đám component con bên dưới cứ vẽ lại hết, dù props truyền cho nó không hề đổi. Nếu component con nặng nề, mấy lượt render thừa đó tốn CPU và kéo **TBT** tăng lên. Bọc **`React.memo`** giúp React so sánh nhanh props cũ và mới: giống nhau thì giữ nguyên UI cũ cho nhẹ máy. Tuy nhiên một kinh nghiệm thực tế là **đừng bọc `React.memo` tràn lan** mọi chỗ — vì việc so sánh props cũng tốn chi phí, mà hễ cha tạo mới object hay arrow function mỗi lần render thì `React.memo` vẫn vẽ lại như thường. Mình qua thẳng trang `/performance` để test trực tiếp luôn cả hai phần: ở trên là đối chiếu re-render với `React.memo`, còn ngay bên dưới là cơ chế cache 60 giây của TanStack Query vừa nhắc ở slide trước.”
 
 **Demo A · Đối chiếu `React.memo` (khoảng 35 giây):** Trên [/performance](http://localhost:3000/performance), nhìn vào khung **Memoization** bên phải (hai ô ban đầu đều ở `1 lần commit`). Bấm **Tăng bộ đếm cha** 2 lần: chỉ state đếm của component cha đổi nên ô **Component thường** tăng lên `2` rồi `3 lần commit`, còn ô **Có React.memo** nhận cùng props cũ nên đứng yên ở `1 lần commit`. Sau đó bấm **Đổi khu khảo sát**: lần này prop khu vực đổi (`1 → 2`) nên cả hai ô cùng tăng thêm `1` (`4` và `2 lần commit`) và cập nhật chỉ số giả lập mới.
 
@@ -111,17 +111,17 @@
 
 ### Slide 21 · Demo 2 · Lighthouse thay đổi trước & sau sửa code · 16:55–18:05
 
-**Nói:** “Vậy sau toàn bộ những thay đổi đó, Lighthouse trả lời thế nào? Nhìn thẳng vào hai bảng số liệu đối chiếu trên màn hình là thấy ngay. Ở thí nghiệm tách JS với `dynamic()`, lượng JavaScript giảm **42%** từ **255,4 xuống 148,4 kB**, đặc biệt thời gian chặn luồng chính **TBT rớt tới 75%** từ **370 ms còn 91 ms**, kéo điểm Performance từ **91 vọt thẳng lên 100**. Còn ở thí nghiệm banner `priority` và WebP, JS gần như không đổi nhưng **LCP giảm được 358 ms** — từ **2.166 xuống còn 1.808 ms** (nhanh hơn **17%**) và **CLS giữ tròn 0**. Mình mở `/benchmark#before-after` rà nhanh đủ 6 chỉ số trực tiếp trước khi chốt lại bài.”
+**Nói:** “Vậy sau toàn bộ những thay đổi đó, Lighthouse trả lời thế nào? Nhìn thẳng vào hai bảng số liệu đối chiếu trên màn hình là thấy ngay. Ở thí nghiệm tách JS với `dynamic()`, lượng JavaScript giảm **42%** từ **255,4 xuống 148,4 kB**, đặc biệt thời gian chặn luồng chính **TBT rớt tới 75%** từ **370 ms còn 91 ms**, kéo điểm Performance từ **91 vọt thẳng lên 100**. Còn ở thí nghiệm banner `priority` và WebP, JS lẫn FCP và TBT gần như giữ nguyên, nhưng **LCP giảm được 358 ms** — từ **2.166 xuống còn 1.808 ms** (nhanh hơn **17%**), **CLS giữ tròn 0**, và điểm Performance nhích nốt từ **99 lên trọn 100 (+1 điểm)**. Mình mở `/benchmark#before-after` rà nhanh đủ 6 chỉ số trực tiếp trước khi chốt lại bài.”
 
 **Demo (khoảng 1 phút):** Mở [/benchmark#before-after](http://localhost:3000/benchmark#before-after), rà nhanh qua đủ 6 chỉ số `Performance`, `LCP`, `CLS`, `TBT`, `FCP`, `Dung lượng JS` ở hai bảng Trước/Sau; có thể bấm trực tiếp vào link từng bảng trên slide sang [/labs/js-before](http://localhost:3000/labs/js-before), [/labs/js-after](http://localhost:3000/labs/js-after), [/labs/banner-before](http://localhost:3000/labs/banner-before), [/labs/banner-after](http://localhost:3000/labs/banner-after) nếu cần đối chiếu sâu.
 
 ### Slide 22 · Tổng kết: Tối ưu hiệu năng Web · 18:05–18:50
 
-**Nói:** “Tóm lại toàn bộ buổi hôm nay trong đúng bốn điểm để mọi người mang áp dụng luôn cho dự án của mình: chọn kiến trúc render đúng cho từng trang và giữ phần tĩnh trên Server; đẩy phần JS phụ và ảnh dưới màn hình tải sau, còn banner đầu trang phải dùng WebP cộng `priority`; tận dụng cache đa tầng và `React.memo` đúng chỗ để giảm request với render thừa; và cuối cùng không bao giờ đoán mò — luôn đo Trước/Sau bằng Lighthouse kết hợp theo dõi thêm dữ liệu người dùng thật ngoài production.”
+**Nói:** “Tóm lại buổi hôm nay nằm gọn ở đúng bốn điểm trên màn hình để mọi người mang về áp dụng ngay: chọn kiến trúc render đúng cho từng trang và giữ phần tĩnh ở Server với 0 KB JS; tách JS phụ bằng `dynamic()`, lazy load ảnh dưới màn hình còn banner đầu gắn WebP + `priority` giữ CLS bằng 0; tận dụng CDN, TanStack Query 60 giây và `React.memo` đúng chỗ để giảm request lẫn render thừa; và cuối cùng luôn đo Lighthouse Lab Trước/Sau kết hợp theo dõi dữ liệu người dùng thật **Field / RUM** ngoài production — đúng tinh thần **kiến trúc đúng, tối ưu trọng tâm và đo lường thực chứng**.”
 
 ### Slide 23 · Q&A · Hỏi đáp & Thảo luận · 18:50–20:00
 
-**Nói:** “Phần chia sẻ của tụi mình xin phép dừng ở đây. Cảm ơn mọi người đã kiên nhẫn lắng nghe và theo dõi các demo. Trên màn hình có ba câu hỏi gợi mở khá hay về chuyện chọn ranh giới `'use client'`, đặt `dynamic()` với `React.memo` thế nào cho hợp lý, và cách kết hợp Lab với Field data — giờ xin mời cả phòng cùng trao đổi và đặt câu hỏi ạ!”
+**Nói:** “Phần chia sẻ của tụi mình xin phép dừng ở đây. Cảm ơn mọi người đã kiên nhẫn lắng nghe và theo dõi các demo. Trên màn hình có ba câu hỏi gợi mở khá hay về chuyện chọn SSR/SSG và ranh giới `'use client'`, đặt `dynamic()` với `memo` ra sao, và cách kết hợp Lab với Field data — giờ xin mời cả phòng cùng trao đổi và đặt câu hỏi ạ!”
 
 ## Khi demo không ra đúng dấu vết
 

@@ -4,7 +4,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Pokédex Lab · Frontend Roadmap',
-  description: 'Seminar Next.js App Router qua Pokédex và nhiệm vụ nghiên cứu Pokémon.',
+  description: 'Seminar Next.js App Router: so sánh rendering, Core Web Vitals và tối ưu chỉ số Lighthouse trên Pokédex Lab.',
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -1,10 +1,10 @@
 # Hỏi đáp & Thảo luận (Q&A)
 
-Tài liệu gồm **3 câu hỏi gợi mở thảo luận** ở Slide 28 và **15 câu hỏi kỹ thuật chi tiết** để đối chiếu nhanh khi trả lời trong buổi seminar.
+Tài liệu gồm **3 câu hỏi gợi mở thảo luận** ở Slide 23 và **15 câu hỏi kỹ thuật chi tiết** để đối chiếu nhanh khi trả lời trong buổi seminar.
 
 ---
 
-## Phần 1 · 3 câu hỏi thảo luận trên Slide 28
+## Phần 1 · 3 câu hỏi thảo luận trên Slide 23
 
 ### 1. Dự án nên dùng SSR/SSG cho trang nào, và đặt ranh giới `'use client'` ở đâu để tránh phình JS?
 
@@ -12,29 +12,26 @@ Tài liệu gồm **3 câu hỏi gợi mở thảo luận** ở Slide 28 và **1
   - **SSG (hoặc SSG + revalidation):** Dùng cho trang nội dung dùng chung, ít thay đổi hoặc cập nhật theo chu kỳ/đợt phát hành (trang giới thiệu, tài liệu, danh mục công khai). Cần tính thêm thời gian build và chính sách làm mới dữ liệu.
   - **SSR:** Dùng cho trang bắt buộc HTML mới ở mỗi request, phụ thuộc quyền truy cập/phiên người dùng hoặc dữ liệu thay đổi liên tục ngay tại thời điểm tải trang. Cần đo TTFB và độ trễ truy vấn trên server ở mức tải dự kiến.
   - **CSR:** Dùng cho phần giao diện nhiều tương tác sau đăng nhập hoặc dữ liệu chỉ cần tải khi người dùng mở một vùng chức năng riêng. Cần thiết kế rõ trạng thái skeleton/loading, lỗi, thử lại và chiến lược cache.
-- **Nguyên tắc đặt ranh giới `'use client'` & giảm JS:**
+- **Nguyên tắc đặt ranh giới `'use client'`:**
   - Giữ phần đọc dữ liệu (`getPokemon()` trong `app/components/page.tsx`, `app/labs/js-after/page.tsx`), giữ bí mật và phần hiển thị tĩnh ở **Server Component** (0 KB JS gửi xuống browser).
   - Chỉ gắn `'use client'` quanh phần nhỏ nhất thật sự cần `useState`, event handler, `localStorage` hoặc Web API (như `components/pokedex-filter.tsx` hay `components/labs/js-after-launcher.tsx`).
-  - Với widget/dataset nặng ít dùng ngay lúc đầu, tách bằng `next/dynamic(..., { ssr: false })` như ở `/labs/js-after` giúp giảm **42% lượng JS truyền qua mạng** (`261,525 B → 151,958 B`) và **75% TBT** (`370 ms → 91 ms`).
 
-### 2. Ngoài đo Before/After trên Lighthouse (Lab), team nên theo dõi thêm dữ liệu thật (Field data) thế nào?
+### 2. Khi nào nên tách `next/dynamic()`, lazy load ảnh và dùng `React.memo` để tránh tối ưu sai chỗ?
+
+- **Tách `next/dynamic()` & Lazy load đúng vị trí:**
+  - Chỉ tách `dynamic(..., { ssr: false })` cho các widget/dataset nặng ít dùng ngay lúc vừa mở trang (như biểu đồ 151 loài ở `/labs/js-after` giúp giảm **42% JS** từ `261,525 B → 151,958 B` và **75% TBT** từ `370 ms → 91 ms`, nâng Performance từ `91 → 100`).
+  - Lazy load ảnh cho thư viện nằm dưới màn hình (`/lazy-load`), nhưng **không** lazy load ảnh banner chính ở đầu trang — ngược lại cần dùng Server Component + WebP + `<Image priority>` (`/labs/banner-after`, giảm LCP từ `2,166 ms → 1,808 ms`, giữ `CLS = 0`).
+- **Dùng `React.memo` có chọn lọc:**
+  - Chỉ bọc `React.memo` khi component tốn chi phí render hoặc render lặp nhiều lần với cùng props (như ô đối chiếu ở `/performance`); tránh bọc tràn lan vì phép so sánh nông (shallow compare) vẫn tốn chi phí và sẽ mất tác dụng nếu truyền object/hàm tạo mới mỗi lượt render.
+
+### 3. Ngoài đo Before/After trên Lighthouse (Lab), team nên theo dõi thêm dữ liệu thật (Field data) thế nào?
 
 - **Phân biệt Lab data và Field data:**
-  - **Lab data (`pnpm benchmark` / Lighthouse):** Chạy trong môi trường mô phỏng có kiểm soát (trong repo dùng Chrome headless 158, Lighthouse 13.6.0, mobile preset, RTT 150 ms, thông lượng 1638.4 Kbit/s, CPU giảm tốc 4x, cache lạnh). Ưu điểm là lặp lại công bằng để kiểm chứng thay đổi code trước/sau (như chứng minh banner `priority` + WebP giảm LCP từ `2,166 ms → 1,808 ms` hay `dynamic()` nâng Performance từ `91 → 100`). Tuy nhiên, benchmark navigation không thu được **INP**.
+  - **Lab data (`pnpm benchmark` / Lighthouse):** Chạy trong môi trường mô phỏng có kiểm soát (Chrome headless 158, Lighthouse 13.6.0, mobile preset, RTT 150 ms, thông lượng 1638.4 Kbit/s, CPU giảm tốc 4x, cache lạnh). Ưu điểm là lặp lại công bằng để kiểm chứng thay đổi code trước/sau. Tuy nhiên, benchmark navigation không thu được **INP**.
   - **Field data (dữ liệu người dùng thật / RUM):** Phản ánh thiết bị, băng thông, cache ấm/lạnh và thao tác thực tế của người dùng cuối (đặc biệt để đo **INP**, LCP và CLS thực tế ở phân vị 75).
 - **Hướng theo dõi cho team:**
   - Dùng **Lab data** (`pnpm benchmark`) trước khi merge để kiểm tra regression về bundle JS, LCP, CLS, TBT.
-  - Bổ sung **Field data** trên production (thu thập Core Web Vitals qua thư viện `web-vitals` hoặc dữ liệu CrUX theo từng route và nhóm thiết bị) để phát hiện nút thắt mà môi trường lab không mô phỏng hết (tương tác dài làm tăng INP, mạng yếu theo khu vực, hoặc cache miss).
-
-### 3. Sau khi tối ưu hiệu năng và refactor code, nên ưu tiên viết Component Test nào để ít tốn công bảo trì?
-
-- **Ưu tiên các luồng có giá trị bảo vệ cao nhất:**
-  - **Form tạo/chỉnh sửa dữ liệu và validation:** Bắt lỗi thiếu ràng buộc ngay từ code (ví dụ trong `tests/tasks.test.tsx`, test phát hiện `taskTitleLengthSchema` ở `lib/tasks.ts` đang thiếu kiểm tra rỗng nên form cho lưu tên trống thay vì báo lỗi `"Tên nhiệm vụ là bắt buộc."`).
-  - **Tìm kiếm, lọc và chuyển trạng thái hiển thị:** Đảm bảo sau khi tách `Server/Client Component` hay `next/dynamic()`, thao tác tìm kiếm/lọc và trạng thái rỗng/loading/lỗi vẫn hoạt động đúng (như case tìm `"squirtle"` và `"không có"` ở `tests/tasks.test.tsx`).
-  - **Các luồng nghiệp vụ chính dễ phát sinh regression bug khi tối ưu hoặc refactor.**
-- **Cách viết để ít tốn công bảo trì:**
-  - Tổ chức theo **AAA (Arrange – Act – Assert)** bằng **Vitest**, **React Testing Library** và **`userEvent`**.
-  - Truy vấn và kiểm chứng dựa trên **những gì người dùng nhìn thấy và thao tác** (`getByRole`, `getByText`, `toBeVisible`) thay vì phụ thuộc tên biến state nội bộ hay class CSS. Nhờ vậy khi tái cấu trúc component để tối ưu hiệu năng, bộ test vẫn giữ nguyên giá trị bảo vệ.
+  - Bổ sung **Field data** trên production (thu thập Core Web Vitals qua thư viện `web-vitals` hoặc dữ liệu CrUX theo từng route và nhóm thiết bị) để phát hiện nút thắt mà môi trường lab không mô phỏng hết.
 
 ---
 

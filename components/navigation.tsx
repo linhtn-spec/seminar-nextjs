@@ -2,10 +2,10 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Activity, AppWindow, BookOpen, ChartNoAxesColumnIncreasing, CircleDot, Cpu, Database, FlaskConical, Image as ImageIcon, Images, Layers, Route, Server } from 'lucide-react'
+import { Activity, AppWindow, BookOpen, ChartNoAxesColumnIncreasing, CircleDot, Cpu, Database, Image as ImageIcon, Images, Layers, Route, Server } from 'lucide-react'
 
 const groups = [
-  { title: '', links: [{ href: '/', label: 'Sổ nghiên cứu', icon: BookOpen }] },
+  { title: '', links: [{ href: '/', label: 'Tổng quan', icon: BookOpen }] },
   { title: 'Phần 1 · Rendering', links: [
     { href: '/visualizer', label: 'Mô phỏng rendering', icon: Route },
     { href: '/csr', label: 'CSR', icon: AppWindow },
@@ -19,7 +19,6 @@ const groups = [
     { href: '/labs/banner-before', label: 'Banner priority', icon: ImageIcon },
     { href: '/lazy-load', label: 'Lazy load ảnh', icon: Images },
     { href: '/performance', label: 'Memo & Server state', icon: Activity },
-    { href: '/tests', label: 'Kiểm thử component', icon: FlaskConical },
   ] },
 ]
 

@@ -75,7 +75,7 @@
 
 ### Slide 15 · Quy chuẩn đo Lighthouse công bằng · 10:25–10:55
 
-**Nói:** “Muốn so sánh số đo Lighthouse cho đáng tin thì đừng bao giờ đo trên dev server hay chạy đúng một lượt rồi chốt kết quả — `next dev` lúc nào cũng nặng hơn bản chạy thật nhiều và CPU máy hay bị dao động. Vậy nên nhóm mình giữ đúng ba quy chuẩn trên màn hình: chỉ đo bản **production build** ở chế độ Mobile, chạy lặp **3 lượt liên tiếp rồi lấy trung vị** cho bớt nhiễu, và giữ cố định **đúng 9 Pokémon Kanto** làm mẫu chung. Áp dụng xong ba quy chuẩn đó, đây là số liệu thực tế tụi mình thu được.”
+**Nói:** “Muốn so sánh số đo Lighthouse cho công bằng thì tuyệt đối đừng đo trên dev server hay chạy một lượt rồi chốt ngay — `next dev` vừa gánh hot-reload vừa chưa nén bundle hay dựng sẵn HTML tĩnh giống lúc chạy thật. Nên nhóm mình giữ đúng ba quy chuẩn trên màn hình: một là chỉ đo bản **production build** ở **chế độ Mobile chuẩn**, vì chế độ này giả lập mạng chậm kèm **CPU yếu đi 4 lần** — đủ khắc nghiệt để lộ rõ nút thắt JS hay ảnh nặng, chứ đo Desktop máy khỏe quá thì chưa tối ưu cũng dễ chạm 99–100, không thấy khác biệt. Hai là chạy lặp **3 lượt liên tiếp rồi lấy trung vị** cho hết nhiễu. Và ba là giữ cố định **đúng 9 Pokémon Kanto** làm dữ liệu chung. Áp dụng đúng ba quy chuẩn đó, đây là bảng số liệu tụi mình thu được.”
 
 ### Slide 16 · Demo 1 · Kết quả Lighthouse: CSR, SSR, SSG · 10:55–12:10
 

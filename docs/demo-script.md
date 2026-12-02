@@ -49,7 +49,7 @@
 
 ### Slide 9 · Khi nào dùng CSR, SSR hay SSG? · 6:00–6:35
 
-**Nói:** “Qua phần demo vừa rồi có thể chốt ngay: không có một kiểu render nào thắng tuyệt đối cho mọi trang. Màn hình nội bộ sau login, nhiều state và ít cần SEO thì cứ dùng **CSR**; trang cần SEO mà dữ liệu đổi liên tục hoặc cá nhân hóa thì chọn **SSR**; còn nội dung ít đổi cần tốc độ tối đa phát từ CDN thì ưu tiên **SSG**. Điểm mạnh của Next.js là cho phép kết hợp linh hoạt cả ba ngay trong cùng một ứng dụng theo từng route. Tuy nhiên chọn đúng *lúc nào tạo HTML* mới là nửa đầu câu chuyện — trong App Router còn một chỗ rất dễ làm phình gói JavaScript tải xuống, đó là ranh giới giữa **Server Component** và **Client Component**.”
+**Nói:** “Qua phần demo vừa rồi có thể chốt gọn theo hai câu hỏi thực tế: trang có **cần SEO** không, và **tính chất tương tác hay độ mới dữ liệu** ra sao? Nếu màn hình **tương tác cao nhưng ít cần SEO** — như dashboard, app sau login hay các widget lọc, biểu đồ động — thì dùng **CSR** cho nhẹ server. Nếu **cần SEO và nội dung phải mới theo từng lượt truy cập**, chẳng hạn dựng lại theo từng request hay cá nhân hóa theo user, lúc đó chọn **SSR**. Còn với trang công khai **cần SEO mà nội dung ít thay đổi** như blog, docs hay landing page, mình dựng sẵn HTML qua **SSG** và đẩy lên CDN để phục vụ nhanh nhất. Điểm hay của Next.js là cho phép kết hợp linh hoạt cả ba ngay trong cùng một app theo từng trang. Tuy nhiên chọn đúng *lúc nào tạo HTML* mới là nửa đầu câu chuyện — trong App Router còn một chỗ rất dễ làm phình gói JavaScript tải xuống, đó là ranh giới giữa **Server Component** và **Client Component**.”
 
 ### Slide 10 · Server và Client Components · 6:35–7:15
 
